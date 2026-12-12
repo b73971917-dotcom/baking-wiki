@@ -1,0 +1,344 @@
+
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>베이킹위키</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f7;color:#252b31;font:14px 'Noto Sans KR',sans-serif}
+.top{height:66px;background:#fff;border-bottom:1px solid #e5e8eb;display:flex;align-items:center;padding:0 max(calc((100% - 1200px)/2),22px);gap:28px;position:sticky;top:0}
+.logo{font-size:19px;font-weight:800;white-space:nowrap}
+.logo b{background:#293640;color:white;border-radius:7px;padding:5px 9px;margin-right:8px}
+.logo span{color:#a65e3c}
+.search{flex:1;max-width:480px}
+.search input{width:100%;padding:11px 14px;border:1px solid #e2e6e9;border-radius:7px;background:#f8f9fa}
+.btn{border:1px solid #dfe3e7;background:white;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}
+.primary{background:#293640;color:#fff;border-color:#293640}
+.wrap{max-width:1200px;margin:26px auto;padding:0 20px;display:grid;grid-template-columns:205px minmax(0,1fr) 175px;gap:18px}
+.side,.article,.right{background:white;border:1px solid #e5e8eb;border-radius:9px}
+.side{padding:16px;height:max-content;position:sticky;top:82px}
+.side h4{font-size:10px;color:#9aa2aa;letter-spacing:1px;margin:2px 8px 12px}
+.side a{display:block;text-decoration:none;color:#59636c;padding:9px;border-radius:5px;font-size:12px;cursor:pointer}
+.side a:hover,.side a.active{background:#f0f2f4;color:#27343e;font-weight:700}
+.article{padding:30px 34px;min-height:700px}
+.crumb{font-size:11px;color:#929aa2;margin-bottom:12px}
+.tag{font-size:10px;background:#f0f2f4;color:#66717b;padding:5px 8px;border-radius:4px}
+.article h1{font-size:29px;margin:14px 0 7px}
+.summary{color:#69747e;font-size:13px;line-height:1.8}
+.meta{font-size:10px;color:#9aa2aa;margin:12px 0 18px}
+.tools{display:flex;gap:7px;border-bottom:1px solid #e8ebee;padding-bottom:20px}
+.tools button{font-size:11px;padding:7px 10px;border:1px solid #e2e6e9;background:white;border-radius:5px;cursor:pointer}
+.toc{background:#fafbfc;border:1px solid #e5e8eb;border-radius:7px;padding:14px 17px;margin:22px 0;max-width:360px}
+.toc b{font-size:12px}
+.toc a{display:block;text-decoration:none;color:#64717c;font-size:11px;line-height:2}
+.content h2{font-size:18px;margin:30px 0 10px;border-bottom:1px solid #edf0f2;padding-bottom:9px;scroll-margin-top:85px}
+.content p,.content li{font-size:13px;line-height:2;color:#46515b}
+.right{padding:16px;height:max-content;position:sticky;top:82px}
+.right h4{margin:0 0 12px}
+.right p,.right a{font-size:11px;line-height:1.9;color:#77828c}
+.right a{display:block}
+.footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:#9ba3aa;font-size:10px}
+.overlay{position:fixed;inset:0;background:#10182088;display:grid;place-items:center;padding:20px;z-index:10}
+.hidden{display:none}
+.modal{background:#fff;border-radius:10px;padding:25px;width:min(650px,100%);max-height:90vh;overflow:auto}
+.modal h2{margin-top:0}
+.modal label{display:block;font-size:12px;font-weight:700;margin:12px 0}
+.modal input,.modal select,.modal textarea{display:block;width:100%;padding:10px;border:1px solid #dfe4e8;border-radius:6px;margin-top:6px;font:13px inherit}
+.modal textarea{height:220px}
+.modal textarea#ff{height:115px}
+.formula{margin:20px 0;padding:16px;background:#fafbfc;border:1px solid #e5e8eb;border-radius:8px}
+.formula h3{margin:0 0 10px;font-size:15px}
+.formula table{width:100%;border-collapse:collapse;font-size:12px}
+.formula th,.formula td{padding:8px;border-bottom:1px solid #e5e8eb;text-align:left}
+.formula th{color:#68737d;background:#f1f3f5}
+.actions{text-align:right;margin-top:16px}
+.actions button{margin-left:7px}
+@media(max-width:900px){.wrap{grid-template-columns:180px 1fr}.right{display:none}}
+@media(max-width:620px){
+.top{padding:0 12px;gap:10px}
+.logo{font-size:15px}
+.top .btn:not(.primary){display:none}
+.wrap{display:block;margin:12px auto;padding:0 10px}
+.side{position:static;display:flex;overflow:auto;margin-bottom:10px;padding:7px}
+.side h4{display:none}
+.side a{white-space:nowrap}
+.article{padding:22px 17px}
+.article h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+<div class="logo"><b>B</b>베이킹<span>위키</span></div>
+<div class="search"><input id="q" placeholder="문서 검색: 마카롱, 글루텐, 발효"></div>
+<button class="btn" onclick="randomDoc()">랜덤 문서</button>
+<button class="btn primary" onclick="editDoc()">＋ 문서 작성</button>
+</header>
+
+<div class="wrap">
+<aside class="side">
+<h4>WIKI NAVIGATION</h4>
+<a class="active" onclick="showList()">전체 문서</a>
+<a onclick="byCat('베이킹 기초')">베이킹 기초</a>
+<a onclick="byCat('재료')">재료</a>
+<a onclick="byCat('도구')">도구</a>
+<a onclick="byCat('제과')">제과</a>
+<a onclick="byCat('제빵')">제빵</a>
+<a onclick="byCat('초콜릿')">초콜릿</a>
+</aside>
+
+<main>
+<div class="crumb">베이킹위키 › <b id="crumb">제과</b></div>
+<article class="article">
+<span class="tag" id="cat">제과</span>
+<h1 id="title">마카롱</h1>
+<div class="summary" id="summary">아몬드 가루와 머랭을 기반으로 만드는 프랑스식 과자.</div>
+<div class="meta" id="meta">최근 수정: 2026. 12. 12. · 문서 ID: BW-0001</div>
+<div class="tools">
+<button onclick="editDoc(current)">✎ 문서 편집</button>
+<button onclick="deleteDoc()">삭제</button>
+<button onclick="window.print()">인쇄</button>
+</div>
+<div id="body" class="content"></div>
+<div id="list"></div>
+</article>
+</main>
+
+<aside class="right">
+<h4>문서 정보</h4>
+<p>현재 열람 중인 문서</p>
+<a id="rightcat">분류: 제과</a>
+<hr>
+<h4>함께 읽기</h4>
+<div id="related"></div>
+</aside>
+</div>
+
+<div class="footer">베이킹위키 · 한국어 베이킹 지식 아카이브 · 문서는 현재 브라우저에 저장됩니다. 관리자 비밀번호: 1212</div>
+
+<div class="overlay hidden" id="overlay">
+<section class="modal">
+<h2 id="formtitle">새 문서 작성</h2>
+<form id="form">
+<label>문서 제목<input id="ft" required></label>
+<label>분류<select id="fc"></select></label>
+<label>한 줄 소개<input id="fs" required></label>
+<label>배합표<textarea id="ff" placeholder="재료명 | 중량(g) | 베이커스(%)&#10;강력분 | 500 | 100%&#10;물 | 350 | 70%&#10;소금 | 10 | 2%"></textarea></label>
+<small>한 줄에 재료명 | 중량(g) | 베이커스(%) 순서로 입력하세요.</small>
+<label>본문<textarea id="fb" required placeholder="# 개요&#10;내용을 입력하세요.&#10;&#10;# 특징&#10;..."></textarea></label>
+<small>줄 앞에 #은 제목, ##은 소제목, -는 목록으로 표시됩니다. 게시물 작성·수정·삭제에는 관리자 비밀번호가 필요합니다.</small>
+<div class="actions">
+<button type="button" class="btn" onclick="closeEdit()">취소</button>
+<button class="btn primary">저장하기</button>
+</div>
+</form>
+</section>
+</div>
+
+<script>
+const cats=['베이킹 기초','재료','도구','제과','제빵','초콜릿'];
+
+const initial=[
+{
+id:1,title:'마카롱',cat:'제과',
+summary:'아몬드 가루와 머랭을 기반으로 만드는 프랑스식 과자.',
+body:'# 개요\n마카롱은 아몬드 가루, 슈거파우더, 달걀흰자와 설탕 등을 사용해 만드는 과자다. 일반적으로 두 장의 꼬끄 사이에 크림이나 가나슈 등의 필링을 넣는다.\n\n# 주요 구성\n- 꼬끄: 머랭과 아몬드 가루 반죽을 구워 만든 겉부분\n- 필링: 버터크림, 가나슈, 잼 등을 사용\n- 피에: 꼬끄 아래쪽에 형성되는 주름진 띠 모양 부분\n\n# 제조 과정\n머랭 만들기, 마카로나주, 팬닝, 건조, 굽기, 필링 및 샌딩 순서로 진행한다.\n\n# 실패 원인\n- 표면 갈라짐: 반죽 상태, 건조 정도, 오븐 조건 등을 점검한다.\n- 속이 빈 꼬끄: 머랭의 안정성, 마카로나주 정도, 굽기 조건을 확인한다.\n\n# 관련 문서\n머랭, 아몬드 가루, 가나슈'
+},
+{
+id:2,title:'글루텐',cat:'베이킹 기초',
+summary:'밀가루 반죽의 탄력과 점성을 형성하는 단백질 네트워크.',
+body:'# 개요\n글루텐은 밀 등에 들어 있는 글루테닌과 글리아딘이 물과 만나고 물리적인 힘을 받으면서 형성하는 단백질 네트워크다.\n\n# 베이킹에서의 역할\n반죽에 탄력과 신장성을 부여하며, 발효 중 생성된 기체를 반죽 내부에 포집하는 데 기여한다.\n\n# 형성에 영향을 주는 요소\n- 밀가루의 단백질 함량과 품질\n- 수분량과 믹싱 시간\n- 반죽 온도와 작업 방식\n\n# 관련 문서\n강력분, 중력분, 박력분, 오토리즈'
+},
+{
+id:3,title:'발효',cat:'제빵',
+summary:'효모와 미생물의 작용으로 반죽의 부피와 풍미가 달라지는 과정.',
+body:'# 개요\n제빵에서 발효는 주로 효모가 당을 이용해 이산화탄소와 여러 향미 성분을 만드는 과정이다.\n\n# 발효의 종류\n- 1차 발효: 분할 전 반죽 전체를 발효하는 단계\n- 중간 발효: 분할과 둥글리기 후 반죽을 쉬게 하는 단계\n- 2차 발효: 성형한 반죽을 굽기 전 최종적으로 부풀리는 단계\n\n# 주의 사항\n발효 시간은 온도와 효모량, 반죽 상태에 따라 달라지므로 시간만으로 판단하지 않는 것이 좋다.'
+},
+{
+id:4,title:'박력분',cat:'재료',
+summary:'단백질 함량이 비교적 낮아 부드러운 식감을 내는 밀가루.',
+body:'# 개요\n박력분은 일반적으로 단백질 함량이 낮은 밀가루를 뜻한다. 글루텐 형성이 상대적으로 적어 케이크, 쿠키 등에 자주 사용한다.\n\n# 주요 용도\n- 스펀지케이크와 파운드케이크\n- 쿠키와 타르트 반죽\n- 튀김옷\n\n# 사용 시 주의점\n과도하게 섞으면 글루텐이 형성되어 제품이 질겨질 수 있으므로 가볍게 혼합한다.'
+},
+{
+id:5,title:'크루아상',cat:'제빵',
+summary:'버터를 반죽에 접어 층을 만드는 라미네이팅 기법의 페이스트리.',
+body:'# 개요\n크루아상은 반죽과 버터를 여러 차례 접어 얇은 층을 만든 뒤 성형하고 구워 만드는 페이스트리다.\n\n# 라미네이팅\n반죽 사이에 버터층을 유지하면서 밀고 접는 작업이다. 굽는 동안 층이 분리되면서 결이 형성된다.\n\n# 작업 시 주의점\n버터와 반죽의 온도 및 경도를 비슷하게 유지하는 것이 중요하다.'
+},
+{
+id:6,title:'머랭',cat:'베이킹 기초',
+summary:'달걀흰자를 거품 내어 공기를 포함시킨 거품 구조.',
+body:'# 개요\n머랭은 달걀흰자에 공기를 넣어 거품을 만들고 설탕 등을 더해 안정화한 것이다.\n\n# 대표적인 종류\n- 프렌치 머랭: 흰자를 거품 내면서 설탕을 넣는다.\n- 스위스 머랭: 흰자와 설탕을 중탕으로 데운 뒤 휘핑한다.\n- 이탈리안 머랭: 뜨거운 설탕 시럽을 휘핑 중인 흰자에 넣는다.\n\n# 실패를 줄이는 방법\n볼과 거품기에 물기나 기름기가 없어야 하며, 노른자가 섞이지 않도록 주의한다.'
+}
+];
+
+let docs=JSON.parse(localStorage.getItem('bw-demo-docs')||'null')||initial;
+let current=docs[0],editing=null;
+
+function save(){
+localStorage.setItem('bw-demo-docs',JSON.stringify(docs));
+}
+
+function esc(s){
+return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function render(src){
+let out='',ul=false;
+src.split('\n').forEach(l=>{
+if(l.startsWith('- ')){
+if(!ul){out+='<ul>';ul=true}
+out+='<li>'+esc(l.slice(2))+'</li>';
+return;
+}
+if(ul){out+='</ul>';ul=false}
+if(l.startsWith('## '))out+='<h3>'+esc(l.slice(3))+'</h3>';
+else if(l.startsWith('# '))out+='<h2>'+esc(l.slice(2))+'</h2>';
+else if(l.trim())out+='<p>'+esc(l)+'</p>';
+});
+if(ul)out+='</ul>';
+return out;
+}
+
+function formulaHtml(raw){
+if(!raw||!raw.trim())return '';
+let rows=raw.split(/\r?\n/).map(line=>line.split('|').map(x=>x.trim())).filter(a=>a[0]);
+return '<section class="formula"><h3>배합표</h3><table><thead><tr><th>재료</th><th>중량 (g)</th><th>베이커스 (%)</th></tr></thead><tbody>'+
+rows.map(a=>'<tr><td>'+esc(a[0]||'')+'</td><td>'+esc(a[1]||'—')+'</td><td>'+esc(a[2]||'—')+'</td></tr>').join('')+
+'</tbody></table></section>';
+}
+
+function show(d){
+current=d;
+document.getElementById('title').textContent=d.title;
+document.getElementById('cat').textContent=d.cat;
+document.getElementById('crumb').textContent=d.cat;
+document.getElementById('summary').textContent=d.summary;
+document.getElementById('meta').textContent='최근 수정: '+(d.updated||'2026. 12. 12.')+' · 문서 ID: BW-'+String(d.id).padStart(4,'0');
+document.getElementById('body').innerHTML=formulaHtml(d.formula)+render(d.body);
+
+let hs=[...document.querySelectorAll('#body h2,#body h3')];
+let toc='<div class="toc"><b>목차</b>';
+hs.forEach((h,i)=>{
+h.id='s'+i;
+toc+=`<a href="#s${i}">${i+1}. ${h.textContent}</a>`;
+});
+toc+='</div>';
+if(hs.length)document.getElementById('body').insertAdjacentHTML('afterbegin',toc);
+
+document.getElementById('rightcat').textContent='분류: '+d.cat;
+document.getElementById('related').innerHTML=docs.filter(x=>x.id!==d.id).slice(0,5).map(x=>`<a href="#" onclick="showById(${x.id});return false">${esc(x.title)}</a>`).join('');
+}
+
+function showById(id){
+show(docs.find(x=>x.id===id));
+}
+
+function showList(){
+current={id:0,title:'전체 문서 목록'};
+document.getElementById('title').textContent='전체 문서 목록';
+document.getElementById('cat').textContent='문서 목록';
+document.getElementById('crumb').textContent='전체 문서';
+document.getElementById('summary').textContent='베이킹위키에 등록된 모든 문서입니다.';
+document.getElementById('body').innerHTML=cats.map(c=>{
+let a=docs.filter(d=>d.cat===c);
+return a.length?'<h2>'+c+'</h2><ul>'+a.map(d=>`<li><a href="#" onclick="showById(${d.id});return false">${esc(d.title)}</a> — ${esc(d.summary)}</li>`).join('')+'</ul>':'';
+}).join('');
+}
+
+function byCat(c){
+let a=docs.filter(d=>d.cat===c);
+if(a.length)show(a[0]);
+else{
+document.getElementById('title').textContent=c;
+document.getElementById('cat').textContent=c;
+document.getElementById('crumb').textContent=c;
+document.getElementById('summary').textContent='아직 등록된 문서가 없습니다.';
+document.getElementById('body').innerHTML='';
+}
+}
+
+function randomDoc(){
+if(!docs.length)return;
+show(docs[Math.floor(Math.random()*docs.length)]);
+}
+
+function authorize(){
+const entered=prompt('게시물 관리 비밀번호를 입력하세요.');
+if(entered===null)return false;
+if(entered!=='1212'){
+alert('비밀번호가 올바르지 않습니다.');
+return false;
+}
+return true;
+}
+
+function editDoc(d=null){
+if(!authorize())return;
+editing=d?.id||null;
+document.getElementById('formtitle').textContent=d?'문서 편집':'새 문서 작성';
+document.getElementById('ft').value=d?.title||'';
+document.getElementById('fc').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+document.getElementById('fc').value=d?.cat||'베이킹 기초';
+document.getElementById('fs').value=d?.summary||'';
+document.getElementById('ff').value=d?.formula||'';
+document.getElementById('fb').value=d?.body||'# 개요\n\n# 특징\n\n# 관련 문서\n';
+document.getElementById('overlay').classList.remove('hidden');
+}
+
+function deleteDoc(){
+if(!current||!current.id){
+alert('삭제할 문서를 먼저 선택하세요.');
+return;
+}
+if(!authorize())return;
+if(!confirm('"'+current.title+'" 문서를 삭제할까요?'))return;
+docs=docs.filter(x=>x.id!==current.id);
+save();
+if(docs.length)show(docs[0]);
+else{
+current=null;
+document.getElementById('title').textContent='등록된 문서가 없습니다';
+document.getElementById('cat').textContent='문서 목록';
+document.getElementById('crumb').textContent='전체 문서';
+document.getElementById('summary').textContent='새 문서를 작성해 주세요.';
+document.getElementById('body').innerHTML='';
+}
+alert('문서를 삭제했습니다.');
+}
+
+function closeEdit(){
+document.getElementById('overlay').classList.add('hidden');
+}
+
+document.getElementById('form').onsubmit=e=>{
+e.preventDefault();
+let d={
+id:editing||Date.now(),
+title:document.getElementById('ft').value.trim(),
+cat:document.getElementById('fc').value,
+summary:document.getElementById('fs').value.trim(),
+body:document.getElementById('fb').value.trim(),
+formula:document.getElementById('ff').value.trim(),
+updated:new Date().toLocaleDateString('ko-KR')
+};
+docs=editing?docs.map(x=>x.id===editing?d:x):[d,...docs];
+save();
+closeEdit();
+show(d);
+};
+
+document.getElementById('q').oninput=e=>{
+let q=e.target.value.toLowerCase().trim();
+if(!q)return;
+let d=docs.find(x=>(x.title+x.summary+x.body).toLowerCase().includes(q));
+if(d&&e.target.value.endsWith(' '))show(d);
+};
+
+show(current);
+</script>
+</body>
+</html>
